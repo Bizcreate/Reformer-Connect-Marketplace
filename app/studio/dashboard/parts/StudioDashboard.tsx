@@ -5,35 +5,32 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dumbbell, Plus, Eye, MessageSquare, Calendar, MapPin, Star, Settings, Bell } from "lucide-react"
+import { Plus, Eye, MessageSquare, Calendar, MapPin, Star, Settings, Bell } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export default function StudioDashboard() {
   const studioStats = { jobsOpen: 4, applicants: 23, interviews: 5, hiresThisMonth: 2 }
   const studioJobs = [
-    { id: 101, title: "Lagree Instructor (L1) — AM Covers", location: "South Yarra, VIC", applicants: 7, status: "Open" },
-    { id: 102, title: "Senior Lagree Coach (L2)", location: "Bondi, NSW", applicants: 9, status: "Open" },
+    { id: 101, title: "Reformer Instructor — AM Classes", location: "South Yarra, VIC", applicants: 7, status: "Open" },
+    { id: 102, title: "Senior Instructor — Comprehensive", location: "Bondi, NSW", applicants: 9, status: "Open" },
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[hsl(var(--pc-cream))]">
       {/* Header */}
       <header className="bg-white border-b">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <Dumbbell className="h-6 w-6 text-orange-500" />
-              <span className="text-xl font-bold text-gray-900">InstructorConnect</span>
-            </Link>
+            <Link href="/" className="text-xl font-semibold">Pilates Connect</Link>
 
             <nav className="hidden md:flex items-center space-x-6">
-              <Link href="/studio/dashboard" className="text-orange-500 font-medium">Dashboard</Link>
-              <Link href="/post-job" className="text-gray-600 hover:text-orange-500">Post Job</Link>
-              <Link href="/browse-instructors" className="text-gray-600 hover:text-orange-500">Find Instructors</Link>
-              <Link href="/messages" className="text-gray-600 hover:text-orange-500">Messages</Link>
+              <Link href="/studio/dashboard" className="text-[hsl(var(--pc-ink))] font-medium">Dashboard</Link>
+              <Link href="/post-job" className="hover:underline">Post Job</Link>
+              <Link href="/browse-instructors" className="hover:underline">Find Instructors</Link>
+              <Link href="/messages" className="hover:underline">Messages</Link>
             </nav>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-3">
               <Button variant="ghost" size="sm"><Bell className="h-5 w-5" /></Button>
               <Button variant="ghost" size="sm"><Settings className="h-5 w-5" /></Button>
               <Avatar>
@@ -46,38 +43,37 @@ export default function StudioDashboard() {
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Welcome */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back, Studio!</h1>
-          <p className="text-gray-600">Manage Lagree roles, applicants, interviews, and DMs.</p>
+          <h1 className="text-3xl font-bold">Welcome back, Studio!</h1>
+          <p className="text-[hsl(var(--pc-ink-3))]">Manage Pilates roles, applicants, interviews, and messages.</p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card><CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div><p className="text-sm font-medium text-gray-600">Jobs Open</p><p className="text-3xl font-bold text-gray-900">{studioStats.jobsOpen}</p></div>
+              <div><p className="text-sm text-[hsl(var(--pc-ink-3))]">Jobs Open</p><p className="text-3xl font-bold">{studioStats.jobsOpen}</p></div>
               <div className="bg-blue-100 p-3 rounded-full"><Eye className="h-6 w-6 text-blue-600" /></div>
             </div>
           </CardContent></Card>
 
           <Card><CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div><p className="text-sm font-medium text-gray-600">Applicants</p><p className="text-3xl font-bold text-gray-900">{studioStats.applicants}</p></div>
-              <div className="bg-orange-100 p-3 rounded-full"><MessageSquare className="h-6 w-6 text-orange-600" /></div>
+              <div><p className="text-sm text-[hsl(var(--pc-ink-3))]">Applicants</p><p className="text-3xl font-bold">{studioStats.applicants}</p></div>
+              <div className="bg-[hsl(var(--pc-blush-100))] p-3 rounded-full"><MessageSquare className="h-6 w-6 text-[hsl(var(--pc-ink))]" /></div>
             </div>
           </CardContent></Card>
 
           <Card><CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div><p className="text-sm font-medium text-gray-600">Interviews</p><p className="text-3xl font-bold text-gray-900">{studioStats.interviews}</p></div>
+              <div><p className="text-sm text-[hsl(var(--pc-ink-3))]">Interviews</p><p className="text-3xl font-bold">{studioStats.interviews}</p></div>
               <div className="bg-green-100 p-3 rounded-full"><Calendar className="h-6 w-6 text-green-600" /></div>
             </div>
           </CardContent></Card>
 
           <Card><CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div><p className="text-sm font-medium text-gray-600">Hires (30d)</p><p className="text-3xl font-bold text-gray-900">{studioStats.hiresThisMonth}</p></div>
+              <div><p className="text-sm text-[hsl(var(--pc-ink-3))]">Hires (30d)</p><p className="text-3xl font-bold">{studioStats.hiresThisMonth}</p></div>
               <div className="bg-purple-100 p-3 rounded-full"><Star className="h-6 w-6 text-purple-600" /></div>
             </div>
           </CardContent></Card>
@@ -94,8 +90,8 @@ export default function StudioDashboard() {
           {/* Jobs */}
           <TabsContent value="jobs" className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Your Lagree Roles</h2>
-              <Button asChild className="bg-orange-500 hover:bg-orange-600">
+              <h2 className="text-2xl font-bold">Your Pilates Roles</h2>
+              <Button asChild className="bg-[hsl(var(--pc-ink))] hover:opacity-90">
                 <Link href="/post-job"><Plus className="h-4 w-4 mr-2" />Post Job</Link>
               </Button>
             </div>
@@ -105,14 +101,14 @@ export default function StudioDashboard() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{job.title}</h3>
+                      <h3 className="text-lg font-semibold mb-1">{job.title}</h3>
                       <div className="flex items-center gap-4 text-gray-600">
-                        <div className="flex items-center"><MapPin className="h-4 w-4 mr-1" />{job.location}</div>
-                        <Badge variant="secondary">{job.status}</Badge>
+                        <span className="inline-flex items-center"><MapPin className="h-4 w-4 mr-1" />{job.location}</span>
+                        <Badge variant="secondary">Open</Badge>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge className="bg-orange-100 text-orange-700">{job.applicants} applicants</Badge>
+                      <Badge className="bg-[hsl(var(--pc-blush-100))] text-[hsl(var(--pc-ink))]">{job.applicants} applicants</Badge>
                       <Button variant="outline" size="sm">View</Button>
                     </div>
                   </div>
@@ -121,22 +117,12 @@ export default function StudioDashboard() {
             ))}
           </TabsContent>
 
-          {/* Applicants */}
           <TabsContent value="applicants">
-            <Card>
-              <CardContent className="p-6 text-gray-600">
-                Applicant list UI (filter by job, stage, rating) — plus quick DM.
-              </CardContent>
-            </Card>
+            <Card><CardContent className="p-6 text-[hsl(var(--pc-ink-3))]">Applicant list UI (filter by job, stage, rating) — plus quick DM.</CardContent></Card>
           </TabsContent>
 
-          {/* Interviews */}
           <TabsContent value="interviews">
-            <Card>
-              <CardContent className="p-6 text-gray-600">
-                Interview schedule UI — confirm, message, reschedule.
-              </CardContent>
-            </Card>
+            <Card><CardContent className="p-6 text-[hsl(var(--pc-ink-3))]">Interview schedule UI — confirm, message, reschedule.</CardContent></Card>
           </TabsContent>
         </Tabs>
       </div>

@@ -1,12 +1,18 @@
-"use client"
+import { redirect } from "next/navigation"
+import { createClient } from "@/lib/supabase/server"
 
-import { useSearchParams } from "next/navigation"
-import InstructorDashboard from "./parts/InstructorDashboard"
-import StudioDashboard from "./parts/StudioDashboard"
+export default async function DashboardEntry({ searchParams }: { searchParams: { type?: string } }) {
+  const sb = createClient()
+  const { data: { user } } = await sb.auth.getUser()
+  if (!user) redirect("/login")
 
-export default function DashboardPage() {
-  const params = useSearchParams()
-  const type = params.get("type") === "studio" ? "studio" : "instructor" // default to instructor
+  // explicit ?type= takes priority
+  if (searchParams?.type === "studio") redirect("/studio/dashboard")
+  if (searchParams?.type === "instructor") redirect("/instructor/dashboard")
 
-  return type === "studio" ? <StudioDashboard /> : <InstructorDashboard />
+  const { data: profile } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle()
+  if (profile?.role === "STUDIO") redirect("/studio/dashboard")
+  if (profile?.role === "INSTRUCTOR") redirect("/instructor/dashboard")
+
+  redirect("/register") // fallback if no role yet
 }

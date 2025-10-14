@@ -3,81 +3,29 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import {
-  Dumbbell,
-  Search,
-  MapPin,
-  Clock,
-  DollarSign,
-  Filter,
-  Heart,
-  Building2,
+  Search, MapPin, Clock, DollarSign, Building2, Filter, Heart
 } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Label } from "@/components/ui/label"
-
-// Supabase (browser) client
-import { createClient as createSbClient } from "@/lib/supabase/client"
-
-// ---------------- Types ----------------
 type JobKind = "Full-time" | "Part-time" | "Casual" | "Contract" | "Cover"
+type RateUnit = "class" | "hour" | "session" | "salary"
 
-type Job = {
+type JobRow = {
   id: number
   title: string
-  studio: string
-  location: string
   kind: JobKind
-  rate: string              // e.g. "$90-110/class"
-  posted: string            // e.g. "2 days ago"
-  description: string
-  schedule: string
-  featured?: boolean
+  location: string | null
+  rate_min: number | null
+  rate_max: number | null
+  rate_unit: RateUnit | null
+  schedule_text: string | null
+  description: string | null
+  featured: boolean | null
+  created_at: string
+  studio: { name: string | null } | null
 }
 
-// ---------------- Demo data ----------------
-const JOBS: Job[] = [
-  {
-    id: 1,
-    title: "Lagree Instructor (L1)",
-    studio: "CoreLagree Melbourne",
-    location: "Melbourne CBD, VIC",
-    kind: "Part-time",
-    rate: "$90-110/class",
-    posted: "2 days ago",
-    description: "Coach morning Megaformer classes (L1). Programming provided.",
-    schedule: "Mon–Thu 6:00 AM, Sat 9:00 AM",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "Senior Lagree Coach (L2)",
-    studio: "Bondi Mega Co.",
-    location: "Bondi, NSW",
-    kind: "Full-time",
-    rate: "$100-120/class",
-    posted: "1 day ago",
-    description: "Lead advanced series, mentor junior coaches.",
-    schedule: "Evenings + Sun AM",
-  },
-  {
-    id: 3,
-    title: "Lagree — Microformer",
-    studio: "Microformer Lab",
-    location: "South Yarra, VIC",
-    kind: "Contract",
-    rate: "$80-100/class",
-    posted: "5 days ago",
-    description: "Microformer studio seeking experienced coach for weeknights.",
-    schedule: "Weeknights",
-  },
-]
-
-// ---------------- Helpers ----------------
+const PAGE_SIZE = 10
 const JOB_TYPES: JobKind[] = ["Full-time", "Part-time", "Casual", "Contract", "Cover"]
 const PAY_PRESETS = [
   { value: "any", label: "Any rate" },
@@ -85,74 +33,80 @@ const PAY_PRESETS = [
   { value: "100+", label: "$100+" },
 ] as const
 
-function rateMinNumber(rate: string) {
-  const m = rate.match(/\$?(\d+)/)
-  return m ? Number(m[1]) : 0
-}
-
-// ---------------- Page ----------------
 export default function JobsPage() {
-  const sb = useMemo(() => createSbClient(), [])
-  const [role, setRole] = useState<"STUDIO" | "INSTRUCTOR" | null>(null)
+  const sb = useMemo(() => createClient(), [])
+  const [role, setRole] = useState<"INSTRUCTOR" | "STUDIO" | null>(null)
 
-  // UI state
-  const [showFilters, setShowFilters] = useState(false)
+  // UI
   const [q, setQ] = useState("")
   const [loc, setLoc] = useState("")
   const [pay, setPay] = useState<(typeof PAY_PRESETS)[number]["value"]>("any")
   const [kinds, setKinds] = useState<Set<JobKind>>(new Set())
   const [saved, setSaved] = useState<Set<number>>(new Set())
+
+  // data
+  const [rows, setRows] = useState<JobRow[]>([])
+  const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [exhausted, setExhausted] = useState(false)
 
-  // Load user role from Supabase -> profiles.role
   useEffect(() => {
-    let mounted = true
-    ;(async () => {
-      try {
-        const { data: { user } } = await sb.auth.getUser()
-        if (!user) {
-          if (mounted) {
-            setRole(null) // anonymous
-            setLoading(false)
-          }
-          return
-        }
-        const { data: profile, error } = await sb
-          .from("profiles")
-          .select("role")
-          .eq("id", user.id)
-          .maybeSingle()
-
-        if (mounted) {
-          if (error) {
-            console.warn("profiles.role fetch error:", error.message)
-          }
-          setRole((profile?.role as any) ?? null)
-          setLoading(false)
-        }
-      } catch (e) {
-        console.warn("role load failed", e)
-        if (mounted) setLoading(false)
-      }
+    (async () => {
+      const { data: { user } } = await sb.auth.getUser()
+      if (!user) { setRole(null); return setLoading(false) }
+      const { data: profile } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle()
+      setRole((profile?.role as any) ?? null)
+      setLoading(false)
     })()
-    return () => {
-      mounted = false
-    }
   }, [sb])
 
-  const filtered = useMemo(() => {
-    return JOBS.filter((j) => {
-      if (q && !(j.title + j.studio + j.description).toLowerCase().includes(q.toLowerCase())) return false
-      if (loc && !j.location.toLowerCase().includes(loc.toLowerCase())) return false
-      if (kinds.size && !kinds.has(j.kind)) return false
+  // fetch helper
+  async function fetchPage(reset = false) {
+    setLoading(true)
+    try {
+      const from = reset ? 0 : page * PAGE_SIZE
+      const to = from + PAGE_SIZE - 1
+
+      let qBuilder = sb
+        .from("jobs")
+        .select("id,title,kind,location,rate_min,rate_max,rate_unit,schedule_text,description,featured,created_at,studio:studios(name)")
+        .order("featured", { ascending: false })
+        .order("created_at", { ascending: false })
+        .range(from, to)
+
+      // text search — use ilike for simplicity
+      if (q) qBuilder = qBuilder.ilike("title", `%${q}%`)
+      if (loc) qBuilder = qBuilder.ilike("location", `%${loc}%`)
+
+      if (kinds.size) qBuilder = qBuilder.in("kind", [...kinds])
       if (pay !== "any") {
-        const min = rateMinNumber(j.rate)
-        if (pay === "90+" && min < 90) return false
-        if (pay === "100+" && min < 100) return false
+        const min = pay === "90+" ? 90 : 100
+        qBuilder = qBuilder.gte("rate_min", min)
       }
-      return true
-    })
-  }, [q, loc, kinds, pay])
+
+      const { data, error } = await qBuilder
+      if (error) throw error
+
+      if (reset) {
+        setRows(data ?? [])
+        setPage(1)
+      } else {
+        setRows(prev => [...prev, ...(data ?? [])])
+        setPage(prev => prev + 1)
+      }
+      setExhausted(!data || data.length < PAGE_SIZE)
+    } catch (e) {
+      console.warn("jobs fetch error", e)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // refetch when filters change
+  useEffect(() => {
+    fetchPage(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, loc, pay, JSON.stringify([...kinds])])
 
   const toggleKind = (k: JobKind) => {
     setKinds(prev => {
@@ -161,63 +115,33 @@ export default function JobsPage() {
       return next
     })
   }
-
-  const clearAllFilters = () => {
-    setPay("any")
-    setKinds(new Set())
-  }
-
-  const onSave = (jobId: number) => {
-    setSaved(prev => {
-      const next = new Set(prev)
-      next.has(jobId) ? next.delete(jobId) : next.add(jobId)
-      return next
-    })
-  }
+  const clearAllFilters = () => { setPay("any"); setKinds(new Set()) }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
+    <div className="min-h-screen bg-[#F7F6F0]">
+      {/* Top bar */}
       <header className="bg-white border-b sticky top-0 z-40">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <Dumbbell className="h-6 w-6 text-orange-500" />
-              <span className="text-xl font-bold text-gray-900">InstructorConnect</span>
-            </Link>
+            <Link href="/" className="font-semibold">Pilates Connect</Link>
 
-            {/* Role-aware nav */}
-            <nav className="hidden md:flex items-center space-x-6">
-              <Link href="/jobs" className="text-orange-500 font-medium">Browse Jobs</Link>
-
+            <nav className="hidden md:flex items-center gap-6">
+              <Link href="/jobs" className="text-gray-900 font-medium">Browse Jobs</Link>
               {role === "STUDIO" ? (
                 <>
-                  <Link href="/browse-instructors" className="text-gray-600 hover:text-orange-500">
-                    Find Instructors
-                  </Link>
-                  <Link href="/post-job" className="text-gray-600 hover:text-orange-500">
-                    Post Job
-                  </Link>
+                  <Link href="/browse-instructors" className="text-gray-600 hover:text-gray-900">Find Instructors</Link>
+                  <Link href="/post-job" className="text-gray-600 hover:text-gray-900">Post Job</Link>
                 </>
               ) : (
-                <>
-                  <Link href="/post-availability" className="text-gray-600 hover:text-orange-500">
-                    Post Availability
-                  </Link>
-                </>
+                <Link href="/post-availability" className="text-gray-600 hover:text-gray-900">Post Availability</Link>
               )}
-
-              <Link href={`/dashboard?type=${role === "STUDIO" ? "studio" : "instructor"}`} className="text-gray-600 hover:text-orange-500">
-                Dashboard
-              </Link>
+              <Link href="/settings/role" className="text-gray-600">Switch role</Link>
             </nav>
 
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" asChild><Link href="/login">Sign In</Link></Button>
+            <div className="flex items-center gap-3">
+              <Link className="border rounded-full px-4 py-2" href="/login">Sign In</Link>
               {role === "STUDIO" && (
-                <Button asChild className="bg-orange-500 hover:bg-orange-600">
-                  <Link href="/post-job">Post a Job</Link>
-                </Button>
+                <Link className="rounded-full bg-[#3E433C] text-white px-4 py-2" href="/post-job">Post a Job</Link>
               )}
             </div>
           </div>
@@ -226,257 +150,143 @@ export default function JobsPage() {
 
       {/* Body */}
       <div className="container mx-auto px-4 py-8">
-        {/* Title / Subtitle vary by role */}
-        <h1 className="text-2xl font-bold text-gray-900">
-          {role === "INSTRUCTOR" ? "Lagree Jobs" : "Manage & Browse Jobs"}
-        </h1>
-        <p className="text-gray-600 mb-6">
-          {role === "INSTRUCTOR"
-            ? "Apply to open Lagree roles and covers near you."
-            : "View your postings and explore the market."}
-        </p>
+        <h1 className="text-2xl font-bold mb-2">Manage & Browse Jobs</h1>
+        <p className="text-gray-600 mb-6">View your postings and explore the market.</p>
 
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Filters */}
           <aside className="lg:w-80">
-            <Card className="sticky top-24">
-              <CardContent className="p-6 space-y-6">
-                <div className="flex items-center justify-between">
-                  <Label className="text-lg font-semibold">Filters</Label>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowFilters(v => !v)}
-                    className="lg:hidden"
-                    aria-expanded={showFilters}
-                    aria-controls="filters-content"
-                  >
-                    <Filter className="h-4 w-4" />
-                  </Button>
+            <div className="sticky top-24 rounded-xl border bg-white p-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="font-semibold">Filters</div>
+                <Filter className="h-4 w-4 text-gray-500" />
+              </div>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <input
+                  value={q}
+                  onChange={e=>setQ(e.target.value)}
+                  placeholder="Search jobs or keywords…"
+                  className="w-full border rounded-xl pl-10 pr-3 py-2"
+                />
+              </div>
+
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <input
+                  value={loc}
+                  onChange={e=>setLoc(e.target.value)}
+                  placeholder="Location"
+                  className="w-full border rounded-xl pl-10 pr-3 py-2"
+                />
+              </div>
+
+              <div>
+                <div className="text-sm font-medium mb-2">Pay Range</div>
+                <select
+                  value={pay}
+                  onChange={e=>setPay(e.target.value as any)}
+                  className="w-full border rounded-xl px-3 py-2"
+                >
+                  {PAY_PRESETS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <div className="text-sm font-medium mb-2">Job Type</div>
+                <div className="flex flex-wrap gap-2">
+                  {JOB_TYPES.map(t => {
+                    const active = kinds.has(t)
+                    return (
+                      <button
+                        key={t}
+                        onClick={()=>toggleKind(t)}
+                        className={`rounded-full border px-3 py-1.5 text-sm ${active ? "bg-orange-100 border-orange-200 text-orange-700" : "bg-white border-gray-200"}`}
+                      >
+                        {t}
+                      </button>
+                    )
+                  })}
                 </div>
+              </div>
 
-                <div id="filters-content" className={`${showFilters ? "block" : "hidden lg:block"} space-y-6`}>
-                  {/* Pay */}
-                  <div>
-                    <Label className="text-sm font-medium mb-3 block">Pay Range</Label>
-                    <Select value={pay} onValueChange={v => setPay(v as any)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Any rate" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PAY_PRESETS.map(p => (
-                          <SelectItem key={p.value} value={p.value}>
-                            {p.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Job type chips */}
-                  <div>
-                    <Label className="text-sm font-medium mb-3 block">Job Type</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {JOB_TYPES.map(t => {
-                        const active = kinds.has(t)
-                        return (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => toggleKind(t)}
-                            className={`rounded-full border px-3 py-1.5 text-sm transition ${
-                              active ? "bg-orange-100 border-orange-200 text-orange-700" : "bg-white border-gray-200"
-                            }`}
-                            aria-pressed={active}
-                          >
-                            {t}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Active filter pills */}
-                  <div className="space-y-2">
-                    <div className="text-xs uppercase text-gray-500">Active</div>
-                    <div className="flex flex-wrap gap-2">
-                      {pay !== "any" && (
-                        <Badge
-                          variant="secondary"
-                          className="bg-white text-gray-700 cursor-pointer"
-                          onClick={() => setPay("any")}
-                        >
-                          Pay: {PAY_PRESETS.find(p => p.value === pay)?.label} ✕
-                        </Badge>
-                      )}
-                      {[...kinds].map(k => (
-                        <Badge
-                          key={k}
-                          variant="secondary"
-                          className="bg-white text-gray-700 cursor-pointer"
-                          onClick={() =>
-                            setKinds(prev => {
-                              const next = new Set(prev)
-                              next.delete(k)
-                              return next
-                            })
-                          }
-                        >
-                          {k} ✕
-                        </Badge>
-                      ))}
-                      {pay === "any" && kinds.size === 0 && (
-                        <span className="text-sm text-gray-400">None</span>
-                      )}
-                    </div>
-                    {(pay !== "any" || kinds.size > 0) && (
-                      <Button variant="ghost" size="sm" className="bg-transparent" onClick={clearAllFilters}>
-                        Clear all
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              {(pay !== "any" || kinds.size > 0) && (
+                <button onClick={clearAllFilters} className="text-sm underline">Clear all</button>
+              )}
+            </div>
           </aside>
 
           {/* Results */}
           <section className="flex-1">
-            {/* Search row */}
-            <Card className="mb-6">
-              <CardContent className="p-4">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="flex-1 relative">
-                    <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      placeholder="Search jobs, studios, or keywords…"
-                      className="pl-10"
-                      value={q}
-                      onChange={e => setQ(e.target.value)}
-                      aria-label="Search"
-                    />
-                  </div>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      placeholder="Location"
-                      className="pl-10 md:w-48"
-                      value={loc}
-                      onChange={e => setLoc(e.target.value)}
-                      aria-label="Location"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Skeleton / Empty / List */}
-            {loading ? (
-              <div className="space-y-4">
-                {[...Array(3)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-32 rounded-lg border border-gray-200 bg-gradient-to-r from-gray-100 via-gray-50 to-gray-100 animate-pulse"
-                  />
-                ))}
+            {rows.length === 0 && !loading ? (
+              <div className="border-dashed border rounded-xl bg-white p-8 text-center">
+                <div className="text-lg font-semibold mb-1">No jobs found</div>
+                <div className="text-gray-600 mb-4">Try clearing filters or widening your location.</div>
+                <button className="border rounded-full px-4 py-2" onClick={clearAllFilters}>Reset filters</button>
               </div>
-            ) : filtered.length === 0 ? (
-              <Card className="border-dashed">
-                <CardContent className="p-8 text-center">
-                  <h3 className="text-lg font-semibold mb-2">No jobs found.</h3>
-                  <p className="text-gray-600 mb-4">Try clearing filters or widening your location.</p>
-                  <Button variant="outline" onClick={clearAllFilters}>
-                    Reset filters
-                  </Button>
-                </CardContent>
-              </Card>
             ) : (
               <div className="space-y-4">
-                {filtered.map(job => {
-                  const isSaved = saved.has(job.id)
-                  return (
-                    <Card key={job.id} className={job.featured ? "ring-2 ring-orange-200" : ""}>
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <div className="text-xl font-semibold">{job.title}</div>
-                              {job.featured && <Badge className="bg-orange-500 text-white">Featured</Badge>}
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-4 text-gray-600 mb-2">
-                              <div className="flex items-center">
-                                <Building2 className="h-4 w-4 mr-1" />
-                                <span className="font-medium text-orange-600">{job.studio}</span>
-                              </div>
-                              <div className="flex items-center">
-                                <MapPin className="h-4 w-4 mr-1" />
-                                {job.location}
-                              </div>
-                              <Badge variant="secondary">{job.kind}</Badge>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-                              <div className="flex items-center">
-                                <DollarSign className="h-4 w-4 mr-1" />
-                                {job.rate}
-                              </div>
-                              <div className="flex items-center">
-                                <Clock className="h-4 w-4 mr-1" />
-                                {job.schedule}
-                              </div>
-                              <span>Posted {job.posted}</span>
-                            </div>
-                          </div>
-
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-pressed={isSaved}
-                            aria-label={isSaved ? "Unsave job" : "Save job"}
-                            className={isSaved ? "text-red-500" : "text-gray-400"}
-                            onClick={() => onSave(job.id)}
-                            title={isSaved ? "Unsave" : "Save"}
-                          >
-                            <Heart className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`} />
-                          </Button>
+                {rows.map(job => (
+                  <article key={job.id} className={`rounded-xl border bg-white p-6 ${job.featured ? "ring-2 ring-orange-200" : ""}`}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-xl font-semibold">{job.title}</h3>
+                          {job.featured && <span className="text-xs rounded-full px-2 py-1 bg-orange-500 text-white">Featured</span>}
                         </div>
-
-                        <p className="text-gray-700 mt-4 mb-6">{job.description}</p>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={() => onSave(job.id)}>
-                              {isSaved ? "Saved ✓" : "Save Job"}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={async () => {
-                                const url = `/jobs/${job.id}`
-                                if (navigator.share) {
-                                  await navigator.share({ title: job.title, url })
-                                } else {
-                                  await navigator.clipboard.writeText(`${location.origin}${url}`)
-                                  alert("Link copied!")
-                                }
-                              }}
-                            >
-                              Share
-                            </Button>
-                          </div>
-
-                          <Button
-                            className="bg-orange-500 hover:bg-orange-600"
-                            onClick={() => alert(`Apply to: ${job.title} (stub)`)}
-                          >
-                            Apply Now
-                          </Button>
+                        <div className="flex flex-wrap items-center gap-4 text-gray-600 mb-2">
+                          <div className="flex items-center"><Building2 className="h-4 w-4 mr-1" />{job.studio?.name ?? "Studio"}</div>
+                          {job.location && <div className="flex items-center"><MapPin className="h-4 w-4 mr-1" />{job.location}</div>}
+                          {job.kind && <span className="rounded-full border px-2 py-0.5 text-xs bg-white">{job.kind}</span>}
                         </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                          {(job.rate_min || job.rate_max) && (
+                            <div className="flex items-center"><DollarSign className="h-4 w-4 mr-1" />
+                              {job.rate_min ? `$${job.rate_min}` : ""}{job.rate_max ? `–${job.rate_max}` : ""}{job.rate_unit ? `/${job.rate_unit}` : ""}
+                            </div>
+                          )}
+                          {job.schedule_text && <div className="flex items-center"><Clock className="h-4 w-4 mr-1" />{job.schedule_text}</div>}
+                          <span>Posted {new Date(job.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      <button
+                        className={`ml-3 text-gray-400 hover:text-red-500`}
+                        onClick={() => setSaved(s => new Set(s.has(job.id) ? [...s].filter(x => x!==job.id) : [...s, job.id]))}
+                        aria-label="Save job"
+                        title="Save job"
+                      >
+                        <Heart className={`h-5 w-5 ${saved.has(job.id) ? "fill-red-500 text-red-500" : ""}`} />
+                      </button>
+                    </div>
+
+                    {job.description && <p className="text-gray-700 mt-4 line-clamp-3">{job.description}</p>}
+
+                    <div className="flex items-center justify-between mt-6">
+                      <div className="flex gap-2">
+                        <button className="border rounded-full px-3 py-1.5" onClick={() => setSaved(s => new Set(s.add(job.id)))}>{saved.has(job.id) ? "Saved ✓" : "Save Job"}</button>
+                        <button
+                          className="border rounded-full px-3 py-1.5"
+                          onClick={async () => {
+                            const url = `/jobs/${job.id}`
+                            if (navigator.share) await navigator.share({ title: job.title, url })
+                            else { await navigator.clipboard.writeText(`${location.origin}${url}`); alert("Link copied!") }
+                          }}
+                        >
+                          Share
+                        </button>
+                      </div>
+                      <Link className="rounded-full bg-[#3E433C] text-white px-4 py-2" href={`/jobs/${job.id}`}>Apply Now</Link>
+                    </div>
+                  </article>
+                ))}
+                {!exhausted && (
+                  <div className="text-center pt-2">
+                    <button className="border rounded-full px-5 py-2" onClick={()=>fetchPage(false)} disabled={loading}>
+                      {loading ? "Loading…" : "Load more"}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </section>

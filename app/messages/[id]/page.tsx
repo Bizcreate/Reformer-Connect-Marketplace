@@ -1,3 +1,6 @@
+// ================================
+// File: app/messages/[id]/page.tsx  (replace styles only)
+// ================================
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -21,7 +24,6 @@ export default function ConversationPage() {
   const [text, setText] = useState("")
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
-  // who am I?
   useEffect(() => {
     let mounted = true
     ;(async () => {
@@ -31,7 +33,6 @@ export default function ConversationPage() {
     return () => { mounted = false }
   }, [sb])
 
-  // load existing + subscribe
   useEffect(() => {
     let mounted = true
     ;(async () => {
@@ -48,18 +49,14 @@ export default function ConversationPage() {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` },
-        (payload) => {
-          setMsgs(prev => [...prev, payload.new as any])
-        }
+        (payload) => setMsgs(prev => [...prev, payload.new as any])
       )
       .subscribe()
 
     return () => { sb.removeChannel(channel) }
   }, [id, sb])
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [msgs.length])
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }) }, [msgs.length])
 
   const send = async () => {
     if (!text.trim()) return
@@ -75,14 +72,17 @@ export default function ConversationPage() {
     <div className="container mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-2xl font-semibold mb-4">Messages</h1>
 
-      <div className="border rounded-lg p-4 h-[60vh] overflow-y-auto bg-white">
-        {msgs.map(m => (
-          <div key={m.id} className={`mb-3 flex ${m.sender_id === me ? "justify-end" : "justify-start"}`}>
-            <div className={`rounded-2xl px-3 py-2 text-sm ${m.sender_id === me ? "bg-orange-500 text-white" : "bg-gray-100"}`}>
-              {m.body}
+      <div className="border rounded-2xl p-4 h-[60vh] overflow-y-auto bg-card">
+        {msgs.map(m => {
+          const mine = m.sender_id === me
+          return (
+            <div key={m.id} className={`mb-3 flex ${mine ? "justify-end" : "justify-start"}`}>
+              <div className={`rounded-2xl px-3 py-2 text-sm max-w-[85%] ${mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                {m.body}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
         <div ref={bottomRef} />
       </div>
 
@@ -93,7 +93,7 @@ export default function ConversationPage() {
           onChange={e => setText(e.target.value)}
           onKeyDown={e => (e.key === "Enter" ? send() : null)}
         />
-        <Button className="bg-orange-500 hover:bg-orange-600" onClick={send}>Send</Button>
+        <Button onClick={send}>Send</Button>
       </div>
     </div>
   )

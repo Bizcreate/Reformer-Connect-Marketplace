@@ -1,92 +1,111 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
-@layer base {
-  :root {
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
+/* =========================================================
+   file: app/globals.css  (replace with this improved theme)
+   ========================================================= */
+   @tailwind base;
+   @tailwind components;
+   @tailwind utilities;
+   
+   @layer utilities { .text-balance { text-wrap: balance; } }
+   
+   @layer base {
+     :root {
+       /* Core brand (tuned) */
+       --pc-cream: 48 32% 94%;
+       --pc-cream-2: 48 28% 90%;
+       --pc-blush: 16 20% 64%;
+       --pc-blush-2: 16 18% 58%;
+       --pc-sage:  96 10% 72%;
+       --pc-moss:  98  9% 54%;
+       --pc-slate: 90  6% 26%;
+   
+       /* Semantic surfaces */
+       --background: var(--pc-cream);
+       --foreground: 90 7% 18%;
+   
+       --card: var(--pc-cream);
+       --card-foreground: var(--foreground);
+   
+       --popover: var(--pc-cream);
+       --popover-foreground: var(--foreground);
+   
+       --primary: var(--pc-slate);
+       --primary-foreground: 48 32% 96%;
+   
+       --secondary: var(--pc-sage);
+       --secondary-foreground: 90 7% 16%;
+   
+       --muted: var(--pc-cream-2);
+       --muted-foreground: 90 6% 34%;
+   
+       --accent: var(--pc-blush);
+       --accent-foreground: 48 32% 98%;
+   
+       --destructive: 2 68% 48%;
+       --destructive-foreground: 0 0% 98%;
+   
+       --border: 96 10% 80%;
+       --input: 96 10% 80%;
+       --ring: var(--pc-slate);
+   
+       /* Charts (kept soft) */
+       --chart-1: var(--pc-blush);
+       --chart-2: var(--pc-sage);
+       --chart-3: var(--pc-moss);
+       --chart-4: 48 32% 70%;
+       --chart-5: 26 35% 60%;
+   
+       /* Elevation / shape */
+       --radius: 1rem;
+       --shadow-soft: 0 12px 30px hsl(0 0% 0% / 0.06), 0 2px 8px hsl(0 0% 0% / 0.04);
+       --shadow-tint: 0 6px 16px hsl(96 10% 30% / 0.10);
+   
+       /* Alpha helpers */
+       --alpha-05: 0.05;
+       --alpha-08: 0.08;
+       --alpha-12: 0.12;
+     }
+   
+     .dark {
+       --background: 90 6% 10%;
+       --foreground: 48 32% 96%;
+       --card: 90 6% 12%;
+       --card-foreground: 48 32% 96%;
+       --popover: 90 6% 12%;
+       --popover-foreground: 48 32% 96%;
+       --primary: 90 4% 84%;
+       --primary-foreground: 90 6% 12%;
+       --secondary: 96 10% 20%;
+       --secondary-foreground: 48 32% 96%;
+       --muted: 90 6% 18%;
+       --muted-foreground: 90 5% 70%;
+       --accent: 16 20% 38%;
+       --accent-foreground: 48 32% 96%;
+       --destructive: 2 62% 44%;
+       --destructive-foreground: 0 0% 96%;
+       --border: 90 6% 20%;
+       --input: 90 6% 22%;
+       --ring: 90 4% 84%;
+     }
+   }
+   
+   @layer base {
+     * { @apply border-border; }
+     body { @apply bg-background text-foreground antialiased; }
+     h1,h2,h3 { font-family: var(--font-serif), Georgia, serif; letter-spacing:.005em; }
+   }
+   
+   /* Micro-utilities for design polish */
+   @layer utilities {
+     .shadow-soft { box-shadow: var(--shadow-soft); }
+     .shadow-tint { box-shadow: var(--shadow-tint); }
+     .soft-divider { border-color: hsl(var(--border) / 0.6); }
+     .link-quiet { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: hsl(var(--foreground) / .25); }
+     .pill { border-radius: 9999px; }
+   }
+   
+   /* Focus ring (consistent, subtle) */
+   :where(button,a,input,select,textarea):focus-visible {
+     outline: 2px solid hsl(var(--ring) / .5);
+     outline-offset: 2px;
+   }
+   

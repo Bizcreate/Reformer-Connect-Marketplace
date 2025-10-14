@@ -1,10 +1,11 @@
+// app/post-availability/page.tsx
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import Link from "next/link"
 
-// Minimal UI bits – swap to your shadcn components if you like
+// --- super-light UI shims (keep your shadcn look if you prefer) ---
 function Label(props: any) { return <label className="block text-sm font-medium text-gray-700 mb-1" {...props} /> }
 function Input(props: any) { return <input className="w-full border rounded-md px-3 py-2 text-sm" {...props} /> }
 function Textarea(props: any) { return <textarea className="w-full border rounded-md px-3 py-2 text-sm" {...props} /> }
@@ -49,8 +50,17 @@ function combineDateAndTime(d: Date, t: string) {
   return out
 }
 
-const EQUIPMENT = ["M3K","M4","Micro"] as const
-const LEVELS = ["L1","L2"] as const
+// ---- Pilates-first vocab ----
+const APPARATUS = ["Reformer","Cadillac","Chair","Tower","Wunda","Barrels","Mat"] as const
+const LEVELS = [
+  "Mat — Beginner",
+  "Mat — Intermediate",
+  "Mat — Advanced",
+  "Reformer — Beginner",
+  "Reformer — Intermediate",
+  "Reformer — Advanced",
+  "Comprehensive (All Apparatus)",
+] as const
 const UNITS = ["class","session","hour"] as const
 const KINDS = ["Cover","Recurring Class","Private"] as const
 
@@ -73,8 +83,10 @@ export default function PostAvailabilityPage() {
   const [rateUnit, setRateUnit] = useState<(typeof UNITS)[number]>("class")
   const [location, setLocation] = useState("")
   const [notes, setNotes] = useState("")
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>("L1")
-  const [equip, setEquip] = useState<Set<string>>(new Set(["M3K"]))
+
+  // Pilates selections
+  const [level, setLevel] = useState<(typeof LEVELS)[number]>("Mat — Beginner")
+  const [equip, setEquip] = useState<Set<string>>(new Set(["Reformer"]))
 
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -98,11 +110,8 @@ export default function PostAvailabilityPage() {
         .select("id")
         .eq("user_id", user.id)
         .maybeSingle()
-      if (error) {
-        setError(error.message)
-      } else {
-        setInstructorId(inst?.id ?? null)
-      }
+      if (error) setError(error.message)
+      setInstructorId(inst?.id ?? null)
       setLoadingProfile(false)
     })()
   }, [sb])
@@ -137,15 +146,14 @@ export default function PostAvailabilityPage() {
   const toggleDay = (d: DOW) => {
     setRepeatDays(prev => {
       const next = new Set(prev)
-      if (next.has(d)) next.delete(d); else next.add(d)
+      next.has(d) ? next.delete(d) : next.add(d)
       return next
     })
   }
-
   const toggleEquip = (e: string) => {
     setEquip(prev => {
       const next = new Set(prev)
-      if (next.has(e)) next.delete(e); else next.add(e)
+      next.has(e) ? next.delete(e) : next.add(e)
       return next
     })
   }
@@ -165,9 +173,10 @@ export default function PostAvailabilityPage() {
         end_ts: s.end.toISOString(),
         kind,
         location: location || null,
+        // Store a concise, Pilates-first summary in notes (you can expand schema later)
         notes: [
           `Level: ${level}`,
-          `Equipment: ${[...equip].join(", ") || "—"}`,
+          `Apparatus: ${[...equip].join(", ") || "—"}`,
           notes ? `Notes: ${notes}` : ""
         ].filter(Boolean).join(" • "),
         rate_min: rateMin === "" ? null : Number(rateMin),
@@ -178,8 +187,8 @@ export default function PostAvailabilityPage() {
       if (error) throw error
 
       setMessage(`Posted ${rows.length} slot${rows.length>1?"s":""} successfully.`)
-      // optional: clear form
-      // setRangeStart(""); setRangeEnd(""); setRepeatDays(new Set([1,3])); setLocation(""); setNotes(""); setRateMin(""); ...
+      // (optional) clear form
+      // setRangeStart(""); setRangeEnd(""); setLocation(""); setNotes(""); ...
     } catch (e: any) {
       setError(e?.message ?? "Failed to post availability.")
     } finally {
@@ -194,7 +203,7 @@ export default function PostAvailabilityPage() {
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Post Availability</h1>
-            <p className="text-gray-600">Create one-off or weekly recurring Lagree availability slots.</p>
+            <p className="text-gray-600">Create one-off or weekly recurring Pilates availability slots.</p>
           </div>
           <Link href="/dashboard?type=instructor" className="text-orange-600 underline">Back to Dashboard</Link>
         </div>
@@ -204,8 +213,15 @@ export default function PostAvailabilityPage() {
           <Card className="lg:col-span-2">
             <CardHeader>
               <div className="font-semibold text-gray-900">Details</div>
-              {loadingProfile ? <div className="text-sm text-gray-500 mt-1">Checking profile…</div> : (
-                !instructorId ? <div className="text-sm text-red-600 mt-1">No instructor profile found. <Link href="/register?type=instructor" className="underline">Create your profile</Link> first.</div> : null
+              {loadingProfile ? (
+                <div className="text-sm text-gray-500 mt-1">Checking profile…</div>
+              ) : (
+                !instructorId ? (
+                  <div className="text-sm text-red-600 mt-1">
+                    No instructor profile found.{" "}
+                    <Link href="/register?type=instructor" className="underline">Create your profile</Link> first.
+                  </div>
+                ) : null
               )}
             </CardHeader>
             <CardContent className="space-y-6">
@@ -281,18 +297,18 @@ export default function PostAvailabilityPage() {
                 <Input id="loc" placeholder="e.g., Melbourne CBD, VIC" value={location} onChange={e=>setLocation(e.target.value)} />
               </div>
 
-              {/* Level & Equipment */}
+              {/* Level & Apparatus */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="level">Lagree Level</Label>
+                  <Label htmlFor="level">Pilates Level</Label>
                   <Select id="level" value={level} onChange={e=>setLevel(e.target.value as any)}>
                     {LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                   </Select>
                 </div>
                 <div>
-                  <Label>Equipment</Label>
+                  <Label>Apparatus</Label>
                   <div className="flex flex-wrap gap-2">
-                    {EQUIPMENT.map(e => {
+                    {APPARATUS.map(e => {
                       const active = equip.has(e)
                       return (
                         <button
@@ -313,7 +329,7 @@ export default function PostAvailabilityPage() {
               {/* Notes */}
               <div>
                 <Label htmlFor="notes">Notes</Label>
-                <Textarea id="notes" rows={4} placeholder="Equipment specifics, travel radius, preferences…" value={notes} onChange={e=>setNotes(e.target.value)} />
+                <Textarea id="notes" rows={4} placeholder="Apparatus specifics, travel radius, preferences…" value={notes} onChange={e=>setNotes(e.target.value)} />
               </div>
 
               {/* Actions */}
@@ -341,9 +357,9 @@ export default function PostAvailabilityPage() {
             <CardContent className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 <Badge>{kind}</Badge>
-                {rateMin !== "" && <Badge>${rateMin} / {rateUnit}</Badge>}
                 {level && <Badge>Level {level}</Badge>}
                 {[...equip].map(e => <Badge key={e}>{e}</Badge>)}
+                {rateMin !== "" && <Badge>${rateMin} / {rateUnit}</Badge>}
               </div>
 
               <div className="text-sm text-gray-600">

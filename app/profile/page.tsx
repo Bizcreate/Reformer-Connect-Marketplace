@@ -1,3 +1,4 @@
+// app/profile/page.tsx
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
@@ -5,13 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
 export default async function MyProfilePage() {
-  const sb = await createClient()
+  const sb = createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect("/login")
 
   const { data: instructor } = await sb
     .from("instructors")
-    .select("id,bio,experience_years,skills,equipment,lagree_level,state,cv_url")
+    .select("id,bio,experience_years,skills,equipment,pilates_level,state,cv_url,certifications,media_urls")
     .eq("user_id", user.id)
     .maybeSingle()
 
@@ -30,7 +31,9 @@ export default async function MyProfilePage() {
           </h1>
           <p className="text-gray-600">Role: {profile?.role ?? "—"}</p>
         </div>
-        <Link href="/profile/edit" className="btn border px-4 py-2 rounded-md">Edit Profile</Link>
+        <Link href="/profile/edit" className="btn border px-4 py-2 rounded-md">
+          Edit Profile
+        </Link>
       </div>
 
       {profile?.role === "INSTRUCTOR" ? (
@@ -39,7 +42,7 @@ export default async function MyProfilePage() {
           <CardContent className="space-y-4">
             <div className="text-sm">
               <div className="font-medium">Level</div>
-              <Badge variant="secondary">Level {instructor?.lagree_level ?? "—"}</Badge>
+              <Badge variant="secondary">Level {instructor?.pilates_level ?? "—"}</Badge>
             </div>
 
             <div className="text-sm">
@@ -56,6 +59,15 @@ export default async function MyProfilePage() {
               <div className="flex flex-wrap gap-2 mt-1">
                 {(instructor?.skills ?? []).length
                   ? instructor?.skills?.map(s => <Badge key={s} variant="outline">{s}</Badge>)
+                  : <span className="text-gray-500">—</span>}
+              </div>
+            </div>
+
+            <div className="text-sm">
+              <div className="font-medium">Certifications</div>
+              <div className="flex flex-wrap gap-2 mt-1">
+                {(instructor?.certifications ?? []).length
+                  ? instructor?.certifications?.map(c => <Badge key={c} variant="outline">{c}</Badge>)
                   : <span className="text-gray-500">—</span>}
               </div>
             </div>

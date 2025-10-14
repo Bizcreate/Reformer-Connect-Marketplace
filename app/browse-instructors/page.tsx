@@ -3,14 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import {
-  Dumbbell,
-  Search,
-  MapPin,
-  Filter,
-  MessageSquare,
-  Calendar,
-  Eye,
-  BadgeCheck,
+  Dumbbell, Search, MapPin, Filter, MessageSquare, Calendar, Eye, BadgeCheck,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -21,33 +14,32 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
-// --- Types (Lagree-only) ---
-type Level = "L1" | "L2" | "L3"
-type Equip = "M3K" | "M4" | "Micro" | "MegaPro" | "MicroPro" | "Mini" | "MiniPro"
+import { PILATES_LEVELS, PILATES_EQUIPMENT, PilatesLevel } from "@/app/(shared)/lists/pilates"
+
+type Equip = typeof PILATES_EQUIPMENT[number]
 
 type Instructor = {
-  id: string              // instructors table PK (or demo id)
-  userId?: string         // auth.users.id (needed for DM). Optional for demo data.
+  id: string
+  userId?: string
   name: string
   location: string
-  level: Level
+  level: PilatesLevel
   equipment: Equip[]
   rate: string
   bio: string
   verified?: boolean
 }
 
-// --- Demo data ---
 const INSTRUCTORS: Instructor[] = [
   {
     id: "i1",
-    userId: "demo-user-1", // remove once you wire real IDs
+    userId: "demo-user-1",
     name: "Jessica D.",
     location: "Melbourne CBD, VIC",
-    level: "L2",
-    equipment: ["M3K", "M4", "MegaPro"],
+    level: "COMPREHENSIVE",
+    equipment: ["REFORMER", "CADILLAC", "CHAIR"],
     rate: "$95–120/class",
-    bio: "Senior Lagree coach, advanced programming, AM covers + Sundays.",
+    bio: "Senior Pilates instructor; advanced programming, AM covers + Sundays.",
     verified: true,
   },
   {
@@ -55,30 +47,27 @@ const INSTRUCTORS: Instructor[] = [
     userId: "demo-user-2",
     name: "Kai P.",
     location: "Bondi, NSW",
-    level: "L1",
-    equipment: ["M3K", "Micro"],
+    level: "MAT",
+    equipment: ["REFORMER", "MAT"],
     rate: "$80–100/class",
-    bio: "Microformer + Megaformer. Evenings / weekends.",
+    bio: "Mat & Reformer. Evenings / weekends.",
   },
   {
     id: "i3",
-    // no userId -> Contact/Interview will show an alert until you provide real IDs
     name: "Sienna R.",
     location: "South Yarra, VIC",
-    level: "L3",
-    equipment: ["MegaPro", "M4"],
+    level: "ADVANCED",
+    equipment: ["REFORMER", "TOWER"],
     rate: "$110–140/class",
-    bio: "Advanced series, mentor juniors, rapid cover response.",
+    bio: "Comprehensive certification, mentoring experience, rapid cover response.",
     verified: true,
   },
 ]
 
-// --- Page ---
 export default function BrowseInstructorsPage() {
-  // filters
   const [q, setQ] = useState("")
   const [loc, setLoc] = useState("")
-  const [level, setLevel] = useState<"any" | Level>("any")
+  const [level, setLevel] = useState<"any" | PilatesLevel>("any")
   const [equip, setEquip] = useState<"any" | Equip>("any")
   const [showFilters, setShowFilters] = useState(false)
 
@@ -92,41 +81,26 @@ export default function BrowseInstructorsPage() {
     })
   }, [q, loc, level, equip])
 
-  const resetFilters = () => {
-    setQ("")
-    setLoc("")
-    setLevel("any")
-    setEquip("any")
-  }
+  const resetFilters = () => { setQ(""); setLoc(""); setLevel("any"); setEquip("any") }
 
-  const contactHref = (userId?: string) =>
-    userId ? `/messages/new?to=${userId}` : undefined
-
+  const contactHref = (userId?: string) => (userId ? `/messages/new?to=${userId}` : undefined)
   const interviewHref = (userId?: string, name?: string) =>
-    userId
-      ? `/messages/new?to=${userId}&prefill=${encodeURIComponent(
-          `Hi ${name ?? ""}! Are you available for a 20-minute interview this week?`
-        )}`
-      : undefined
+    userId ? `/messages/new?to=${userId}&prefill=${encodeURIComponent(`Hi ${name ?? ""}! Could we schedule a quick intro this week?`)}` : undefined
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="bg-white border-b sticky top-0 z-40">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center space-x-2">
               <Dumbbell className="h-6 w-6 text-orange-500" />
-              <span className="text-xl font-bold text-gray-900">InstructorConnect</span>
+              <span className="text-xl font-bold text-gray-900">Pilates Connect</span>
             </Link>
-
-            {/* Studio-focused nav */}
             <nav className="hidden md:flex items-center space-x-6">
               <Link href="/post-job" className="text-gray-600 hover:text-orange-500">Post Job</Link>
               <Link href="/browse-instructors" className="text-orange-500 font-medium">Find Instructors</Link>
               <Link href="/dashboard?type=studio" className="text-gray-600 hover:text-orange-500">Dashboard</Link>
             </nav>
-
             <div className="flex items-center space-x-4">
               <Button asChild variant="outline"><Link href="/login">Sign In</Link></Button>
               <Button asChild className="bg-orange-500 hover:bg-orange-600">
@@ -137,24 +111,21 @@ export default function BrowseInstructorsPage() {
         </div>
       </header>
 
-      {/* Content */}
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Lagree Instructors</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Pilates Instructors</h1>
           <p className="text-gray-600">Filter by level, equipment, and location. Message candidates or schedule an interview.</p>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Filters */}
           <aside className="lg:w-80">
             <Card className="sticky top-24">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">Filters</CardTitle>
                   <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowFilters((s) => !s)}
+                    variant="ghost" size="sm"
+                    onClick={() => setShowFilters(s => !s)}
                     className="lg:hidden"
                     aria-expanded={showFilters}
                     aria-controls="filters-content"
@@ -166,56 +137,32 @@ export default function BrowseInstructorsPage() {
               <CardContent id="filters-content" className={`space-y-5 ${showFilters ? "block" : "hidden lg:block"}`}>
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    placeholder="Search by name, bio…"
-                    className="pl-10"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    aria-label="Search"
-                  />
+                  <Input placeholder="Search by name, bio…" className="pl-10" value={q} onChange={e=>setQ(e.target.value)} />
                 </div>
-
                 <div className="relative">
                   <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <Input
-                    placeholder="Location"
-                    className="pl-10"
-                    value={loc}
-                    onChange={(e) => setLoc(e.target.value)}
-                    aria-label="Location"
-                  />
+                  <Input placeholder="Location" className="pl-10" value={loc} onChange={e=>setLoc(e.target.value)} />
                 </div>
-
                 <div>
-                  <Label className="text-sm font-medium mb-2 block">Lagree Level</Label>
-                  <Select value={level} onValueChange={(v: any) => setLevel(v)}>
+                  <Label className="text-sm font-medium mb-2 block">Pilates Level</Label>
+                  <Select value={level} onValueChange={(v:any)=>setLevel(v)}>
                     <SelectTrigger><SelectValue placeholder="Any level" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="any">Any</SelectItem>
-                      <SelectItem value="L1">L1</SelectItem>
-                      <SelectItem value="L2">L2</SelectItem>
-                      <SelectItem value="L3">L3</SelectItem>
+                      {PILATES_LEVELS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label className="text-sm font-medium mb-2 block">Equipment</Label>
-                  <Select value={equip} onValueChange={(v: any) => setEquip(v)}>
+                  <Select value={equip} onValueChange={(v:any)=>setEquip(v)}>
                     <SelectTrigger><SelectValue placeholder="Any equipment" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="any">Any</SelectItem>
-                      <SelectItem value="M3K">M3K</SelectItem>
-                      <SelectItem value="M4">M4</SelectItem>
-                      <SelectItem value="Micro">Micro</SelectItem>
-                      <SelectItem value="MegaPro">MegaPro</SelectItem>
-                      <SelectItem value="MicroPro">MicroPro</SelectItem>
-                      <SelectItem value="Mini">Mini</SelectItem>
-                      <SelectItem value="MiniPro">MiniPro</SelectItem>
+                      {PILATES_EQUIPMENT.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
-
                 {(q || loc || level !== "any" || equip !== "any") && (
                   <Button variant="ghost" size="sm" className="bg-transparent" onClick={resetFilters}>
                     Clear all
@@ -225,7 +172,6 @@ export default function BrowseInstructorsPage() {
             </Card>
           </aside>
 
-          {/* Results */}
           <section className="flex-1">
             {filtered.length === 0 ? (
               <Card className="border-dashed">
@@ -256,14 +202,10 @@ export default function BrowseInstructorsPage() {
                               )}
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-gray-600 mt-1">
-                              <span className="inline-flex items-center">
-                                <MapPin className="h-4 w-4 mr-1" /> {i.location}
-                              </span>
+                              <span className="inline-flex items-center"><MapPin className="h-4 w-4 mr-1" /> {i.location}</span>
                               <Badge variant="secondary">Level {i.level}</Badge>
                               <div className="flex flex-wrap gap-2">
-                                {i.equipment.map((e) => (
-                                  <Badge key={`${i.id}-${e}`} variant="outline">{e}</Badge>
-                                ))}
+                                {i.equipment.map((e) => <Badge key={`${i.id}-${e}`} variant="outline">{e}</Badge>)}
                               </div>
                               <span className="text-sm">{i.rate}</span>
                             </div>
@@ -272,43 +214,22 @@ export default function BrowseInstructorsPage() {
                         </div>
 
                         <div className="flex flex-col gap-2">
-                          {/* CONTACT (DM) */}
                           {contactHref(i.userId) ? (
-                            <Button asChild variant="outline">
-                              <Link href={contactHref(i.userId)!}>
-                                <MessageSquare className="h-4 w-4 mr-2" /> Contact
-                              </Link>
-                            </Button>
+                            <Button asChild variant="outline"><Link href={contactHref(i.userId)!}><MessageSquare className="h-4 w-4 mr-2" /> Contact</Link></Button>
                           ) : (
-                            <Button
-                              variant="outline"
-                              onClick={() => alert("This is demo data. Connect real userId to enable DMs.")}
-                            >
+                            <Button variant="outline" onClick={() => alert("Demo data — connect real userId to enable DMs.")}>
                               <MessageSquare className="h-4 w-4 mr-2" /> Contact
                             </Button>
                           )}
-
-                          {/* SCHEDULE INTERVIEW (prefilled DM) */}
                           {interviewHref(i.userId, i.name) ? (
-                            <Button asChild variant="outline">
-                              <Link href={interviewHref(i.userId, i.name)!}>
-                                <Calendar className="h-4 w-4 mr-2" /> Schedule Interview
-                              </Link>
-                            </Button>
+                            <Button asChild variant="outline"><Link href={interviewHref(i.userId, i.name)!}><Calendar className="h-4 w-4 mr-2" /> Schedule Interview</Link></Button>
                           ) : (
-                            <Button
-                              variant="outline"
-                              onClick={() => alert("This is demo data. Connect real userId to enable interview messages.")}
-                            >
+                            <Button variant="outline" onClick={() => alert("Demo data — connect real userId to enable interview messages.")}>
                               <Calendar className="h-4 w-4 mr-2" /> Schedule Interview
                             </Button>
                           )}
-
-                          {/* VIEW PROFILE */}
                           <Button asChild className="bg-orange-500 hover:bg-orange-600">
-                            <Link href={`/instructors/${i.id}`}>
-                              <Eye className="h-4 w-4 mr-2" /> View Profile
-                            </Link>
+                            <Link href={`/instructors/${i.id}`}><Eye className="h-4 w-4 mr-2" /> View Profile</Link>
                           </Button>
                         </div>
                       </div>
