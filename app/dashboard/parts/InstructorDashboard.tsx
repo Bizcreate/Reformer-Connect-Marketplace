@@ -13,22 +13,22 @@ import {
 } from "lucide-react"
 
 export default function InstructorDashboard() {
-  // Demo data (keep your originals, just reworded to Lagree where needed)
+  // Demo data (keep your originals, just reworded to pilates where needed)
   const instructorStats = { profileViews: 156, applicationsSubmitted: 8, interviewsScheduled: 3, jobsApplied: 12 }
 
   const recentApplications = [
-    { id: 1, jobTitle: "Lagree Coach (L1)", studio: "CoreLagree Melbourne", location: "Melbourne CBD, VIC", appliedDate: "2 days ago", status: "Under Review", rate: "$90-110/class" },
-    { id: 2, jobTitle: "Senior Lagree Coach (L2)", studio: "Bondi Mega Co.", location: "Bondi, NSW", appliedDate: "5 days ago", status: "Interview Scheduled", rate: "$100-120/class" },
+    { id: 1, jobTitle: "pilates Coach (L1)", studio: "Corepilates Melbourne", location: "Melbourne CBD, VIC", appliedDate: "2 days ago", status: "Under Review", rate: "$90-110/class" },
+    { id: 2, jobTitle: "Senior pilates Coach (L2)", studio: "Bondi Mega Co.", location: "Bondi, NSW", appliedDate: "5 days ago", status: "Interview Scheduled", rate: "$100-120/class" },
   ]
 
   const upcomingInterviews = [
-    { id: 1, studio: "CoreLagree Melbourne", position: "Lagree Coach (L1)", date: "Tomorrow", time: "2:00 PM", type: "Video Call" },
-    { id: 2, studio: "Microformer Lab", position: "Lagree — Microformer", date: "Friday", time: "10:00 AM", type: "In-Person" },
+    { id: 1, studio: "Corepilates Melbourne", position: "pilates Coach (L1)", date: "Tomorrow", time: "2:00 PM", type: "Video Call" },
+    { id: 2, studio: "Microformer Lab", position: "pilates — Microformer", date: "Friday", time: "10:00 AM", type: "In-Person" },
   ]
 
   const savedJobs = [
-    { id: 1, title: "Lagree Coach (Cover)", studio: "Lagree South", location: "South Yarra, VIC", rate: "$80-95/class", posted: "3 days ago" },
-    { id: 2, title: "Lagree Coach (Megaformer)", studio: "MegaPro Studio", location: "Sydney, NSW", rate: "$90-110/class", posted: "1 week ago" },
+    { id: 1, title: "pilates Coach (Cover)", studio: "pilates South", location: "South Yarra, VIC", rate: "$80-95/class", posted: "3 days ago" },
+    { id: 2, title: "pilates Coach (Megaformer)", studio: "MegaPro Studio", location: "Sydney, NSW", rate: "$90-110/class", posted: "1 week ago" },
   ]
 
   return (
@@ -65,7 +65,7 @@ export default function InstructorDashboard() {
         {/* Welcome */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back!</h1>
-          <p className="text-gray-600">Find Lagree shifts, post your availability, and manage applications.</p>
+          <p className="text-gray-600">Find pilates shifts, post your availability, and manage applications.</p>
         </div>
 
         {/* Stats */}
@@ -239,7 +239,7 @@ export default function InstructorDashboard() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between"><span className="text-sm font-medium">Profile Photo</span><Badge variant="secondary">Complete</Badge></div>
                     <div className="flex items-center justify-between"><span className="text-sm font-medium">Bio</span><Badge variant="secondary">Complete</Badge></div>
-                    <div className="flex items-center justify-between"><span className="text-sm font-medium">Lagree Certification</span><Badge className="bg-orange-500">Incomplete</Badge></div>
+                    <div className="flex items-center justify-between"><span className="text-sm font-medium">pilates Certification</span><Badge className="bg-orange-500">Incomplete</Badge></div>
                     <div className="flex items-center justify-between"><span className="text-sm font-medium">Availability</span><Badge variant="secondary">Complete</Badge></div>
                     <div className="flex items-center justify-between"><span className="text-sm font-medium">Media (Videos)</span><Badge className="bg-orange-500">Incomplete</Badge></div>
                   </div>

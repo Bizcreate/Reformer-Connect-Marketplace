@@ -27,7 +27,7 @@ export default function EditProfilePage() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) { router.push("/login"); return }
 
       // profiles
@@ -60,7 +60,7 @@ export default function EditProfilePage() {
 
   async function onUploadCV(file: File) {
     if (!file.name.toLowerCase().endsWith(".pdf")) { alert("PDF only"); return }
-    const { data: { user } } = await sb.auth.getUser()
+    const { sb, user } = await getUserAndClient()
     if (!user) return
     const path = `cv/${user.id}.pdf`
     const { error } = await sb.storage.from("uploads").upload(path, file, { upsert: true, contentType: "application/pdf" })
@@ -70,7 +70,7 @@ export default function EditProfilePage() {
   }
 
   async function onUploadImages(files: FileList) {
-    const { data: { user } } = await sb.auth.getUser()
+    const { sb, user } = await getUserAndClient()
     if (!user) return
     const list: MediaItem[] = []
     for (const file of Array.from(files)) {
@@ -95,7 +95,7 @@ export default function EditProfilePage() {
 
   const save = async () => {
     setBusy(true)
-    const { data: { user } } = await sb.auth.getUser()
+    const { sb, user } = await getUserAndClient()
     if (!user) return
 
     await sb.from("profiles").upsert({

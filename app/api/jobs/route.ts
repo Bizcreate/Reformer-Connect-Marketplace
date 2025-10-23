@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import Stripe from "stripe"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 const stripeKey = process.env.STRIPE_SECRET_KEY || ""
 const stripe = stripeKey ? new Stripe(stripeKey, { apiVersion: "2024-06-20" }) : null
@@ -8,7 +8,7 @@ const stripe = stripeKey ? new Stripe(stripeKey, { apiVersion: "2024-06-20" }) :
 export async function POST(req: Request) {
   try {
     const sb = createClient()
-    const { data: { user } } = await sb.auth.getUser()
+    const { sb, user } = await getUserAndClient()
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
     // Confirm studio role

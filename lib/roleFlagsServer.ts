@@ -1,8 +1,8 @@
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 export async function getRoleFlagsServer() {
   const sb = createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) return { hasInstructor: false, hasStudio: false, canSwitch: false }
 
   const [{ data: inst }, { data: studs }] = await Promise.all([

@@ -51,12 +51,12 @@ function StudioForm({ onDone }: { onDone: () => void }) {
     <div className="container mx-auto max-w-2xl py-8 px-4">
       <Card>
         <CardHeader>
-          <CardTitle>Create Lagree Studio Profile</CardTitle>
+          <CardTitle>Create Pilates Studio Profile</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label>Studio Name *</Label>
-            <Input value={name} onChange={e=>setName(e.target.value)} placeholder="CoreLagree Melbourne" />
+            <Input value={name} onChange={e=>setName(e.target.value)} placeholder="CorePilates Melbourne" />
           </div>
           <div>
             <Label>Address</Label>
@@ -110,9 +110,9 @@ function InstructorForm({ onDone }: { onDone: () => void }) {
   const [state, setState] = useState("")
   const [bio, setBio] = useState("")
   const [experienceYears, setExperienceYears] = useState("")
-  const [lagreeLevel, setLagreeLevel] = useState<"L1"|"L2">("L1")
+  const [pilateslevel, setpilateslevel] = useState<"L1"|"L2">("L1")
   const [equipment, setEquipment] = useState<string[]>([])
-  const [skills, setSkills] = useState<string[]>(["Lagree"])
+  const [skills, setSkills] = useState<string[]>(["pilates"])
   const [availabilityText, setAvailabilityText] = useState("")
   const [cvUrl, setCvUrl] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -131,7 +131,7 @@ function InstructorForm({ onDone }: { onDone: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           firstName, lastName, state, bio, experienceYears,
-          lagreeLevel, equipment, skills, cvUrl, availabilityText
+          pilateslevel, equipment, skills, cvUrl, availabilityText
         }),
       })
       const json = await res.json().catch(()=> ({} as any))
@@ -146,7 +146,7 @@ function InstructorForm({ onDone }: { onDone: () => void }) {
     <div className="container mx-auto max-w-2xl py-8 px-4">
       <Card>
         <CardHeader>
-          <CardTitle>Create Lagree Instructor Profile</CardTitle>
+          <CardTitle>Create pilates Instructor Profile</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -166,8 +166,8 @@ function InstructorForm({ onDone }: { onDone: () => void }) {
               <Input value={state} onChange={e=>setState(e.target.value)} placeholder="VIC" />
             </div>
             <div>
-              <Label>Lagree Level</Label>
-              <Select value={lagreeLevel} onValueChange={v=>setLagreeLevel(v as any)}>
+              <Label>pilates Level</Label>
+              <Select value={pilateslevel} onValueChange={v=>setpilateslevel(v as any)}>
                 <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
                 <SelectContent>
                   {LEVELS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}

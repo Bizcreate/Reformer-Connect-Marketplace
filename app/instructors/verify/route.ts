@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 export async function POST(req: Request) {
   const sb = createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   // TODO: gate by admin role; for now allow any logged-in user you trust

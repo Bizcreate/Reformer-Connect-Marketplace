@@ -2,7 +2,7 @@
 // File: app/debug/health/page.tsx
 // Purpose: quick local smoke test for brand tokens + Supabase connection
 // ===================================================================
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 function Mask({ value }: { value?: string }) {
   if (!value) return <span className="text-destructive">missing</span>

@@ -30,7 +30,7 @@ export default function VerifyTable({ rows }: { rows: any[] }) {
               return (
                 <tr key={r.id} className="border-t">
                   <td className="p-2">{name}</td>
-                  <td className="p-2">{r.lagree_level ?? "—"}</td>
+                  <td className="p-2">{r.pilates_level ?? "—"}</td>
                   <td className="p-2">{(r.equipment ?? []).join(", ")}</td>
                   <td className="p-2">{r.state ?? "—"}</td>
                   <td className="p-2">{r.verified ? "Yes" : "No"}</td>

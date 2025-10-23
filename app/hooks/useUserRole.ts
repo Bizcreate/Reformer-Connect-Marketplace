@@ -14,7 +14,7 @@ export function useUserRole() {
     let alive = true
     ;(async () => {
       // 1) Get user
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) {
         if (alive) { setRole(null); setLoading(false) }
         return

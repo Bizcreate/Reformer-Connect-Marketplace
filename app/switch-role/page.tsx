@@ -22,7 +22,7 @@ export function useRoleFlags(): Flags {
   useEffect(() => {
     let alive = true
     ;(async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) {
         if (alive) setFlags({ loading: false, hasInstructor: false, hasStudio: false, canSwitch: false })
         return

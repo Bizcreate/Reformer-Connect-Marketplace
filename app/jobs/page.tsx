@@ -52,7 +52,7 @@ export default function JobsPage() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) { setRole(null); return setLoading(false) }
       const { data: profile } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle()
       setRole((profile?.role as any) ?? null)

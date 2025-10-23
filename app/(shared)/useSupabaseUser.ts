@@ -11,7 +11,7 @@ export function useSupabaseUser() {
   useEffect(() => {
     let mounted = true
     ;(async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (mounted) {
         setUser(user ? { id: user.id, email: user.email ?? undefined } : null)
         setLoading(false)

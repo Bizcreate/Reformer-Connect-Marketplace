@@ -1,18 +1,17 @@
 // app/profile/page.tsx
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
 export default async function MyProfilePage() {
-  const sb = createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) redirect("/login")
 
   const { data: instructor } = await sb
     .from("instructors")
-    .select("id,bio,experience_years,skills,equipment,pilates_level,state,cv_url,certifications,media_urls")
+    .select("id,bio,experience_years,skills,equipment,pilates_level,state,cv_url")
     .eq("user_id", user.id)
     .maybeSingle()
 
@@ -31,9 +30,7 @@ export default async function MyProfilePage() {
           </h1>
           <p className="text-gray-600">Role: {profile?.role ?? "—"}</p>
         </div>
-        <Link href="/profile/edit" className="btn border px-4 py-2 rounded-md">
-          Edit Profile
-        </Link>
+        <Link href="/profile/edit" className="btn border px-4 py-2 rounded-md">Edit Profile</Link>
       </div>
 
       {profile?.role === "INSTRUCTOR" ? (
@@ -44,7 +41,6 @@ export default async function MyProfilePage() {
               <div className="font-medium">Level</div>
               <Badge variant="secondary">Level {instructor?.pilates_level ?? "—"}</Badge>
             </div>
-
             <div className="text-sm">
               <div className="font-medium">Equipment</div>
               <div className="flex flex-wrap gap-2 mt-1">
@@ -53,7 +49,6 @@ export default async function MyProfilePage() {
                   : <span className="text-gray-500">—</span>}
               </div>
             </div>
-
             <div className="text-sm">
               <div className="font-medium">Skills</div>
               <div className="flex flex-wrap gap-2 mt-1">
@@ -62,21 +57,10 @@ export default async function MyProfilePage() {
                   : <span className="text-gray-500">—</span>}
               </div>
             </div>
-
-            <div className="text-sm">
-              <div className="font-medium">Certifications</div>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {(instructor?.certifications ?? []).length
-                  ? instructor?.certifications?.map(c => <Badge key={c} variant="outline">{c}</Badge>)
-                  : <span className="text-gray-500">—</span>}
-              </div>
-            </div>
-
             <div className="text-sm">
               <div className="font-medium">Bio</div>
               <p className="text-gray-700 whitespace-pre-wrap">{instructor?.bio ?? "—"}</p>
             </div>
-
             {instructor?.cv_url && (
               <a href={instructor.cv_url} target="_blank" rel="noreferrer" className="text-orange-600 underline">
                 View CV

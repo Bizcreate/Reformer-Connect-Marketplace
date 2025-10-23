@@ -14,7 +14,7 @@ export default function RoleSwitcherPage() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) { router.push("/login"); return }
       const { data: p } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle()
       setRole((p?.role as any) ?? "")
@@ -24,7 +24,7 @@ export default function RoleSwitcherPage() {
 
   async function save() {
     setMsg(null); setErr(null)
-    const { data: { user } } = await sb.auth.getUser()
+    const { sb, user } = await getUserAndClient()
     if (!user) return
     const { error } = await sb.from("profiles").upsert({ id: user.id, role })
     if (error) setErr(error.message)

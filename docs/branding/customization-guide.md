@@ -8,7 +8,7 @@ This guide outlines the highest-impact updates to transform the original Instruc
   - Primary color palette: soft whites, sand neutrals (#F6F1EB), accent teal (#3AA7A3), and warm charcoal (#2E2E2E).
   - Typography: pair a clean sans-serif (e.g., Inter) with a refined serif accent (e.g., Playfair Display) for hero headings.
   - Logo guidance: combine a reformer silhouette with rounded typography; ensure scalable SVG assets.
-- **Copy tone:** Friendly, expert, and wellness-forward. Replace "Lagree"-centric terms with Pilates modalities (reformer, Cadillac, chair, mat, prenatal, therapeutic).
+- **Copy tone:** Friendly, expert, and wellness-forward. Replace "pilates"-centric terms with Pilates modalities (reformer, Cadillac, chair, mat, prenatal, therapeutic).
 
 ## 2. Landing Page Experience
 - **Hero section:**
@@ -22,7 +22,7 @@ This guide outlines the highest-impact updates to transform the original Instruc
 ## 3. Instructor Onboarding Flow
 - **Profile wizard steps:**
   1. Basic details (locations served, virtual availability).
-  2. Certifications (Balanced Body, STOTT, Power Pilates, Lagree level, etc.) and insurance verification upload.
+  2. Certifications (Balanced Body, STOTT, Power Pilates, pilates level, etc.) and insurance verification upload.
   3. Modality expertise with equipment checkboxes and hourly rates.
   4. Availability sync (Google Calendar / Cal.com) and travel radius settings.
 - **Document upload:** Validate PDF/PNG certificates with secure storage (Supabase Storage or S3).

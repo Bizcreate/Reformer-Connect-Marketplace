@@ -1,20 +1,46 @@
-import { cookies } from "next/headers"
-import { createServerClient } from "@supabase/ssr"
+// lib/supabase/server.ts
+import { cookies as nextCookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 
-export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  const cookieStore = cookies()
+export type ViewerRole = "STUDIO" | "INSTRUCTOR" | null;
 
-  return createServerClient(url, anon, {
-    cookies: {
-      get: (name) => cookieStore.get(name)?.value,
-      set: (name, value, options) => {
-        try { cookieStore.set(name, value, options as any) } catch {}
+export async function createClient() {
+  // Next 15 dynamic APIs need awaiting cookies()
+  const ck = await nextCookies();
+
+  const sb = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return ck.getAll().map(({ name, value }) => ({ name, value }));
+        },
+        setAll(cookiesToSet) {
+          // Only legal in Server Components / Route Handlers (we are in one)
+          cookiesToSet.forEach(({ name, value, options }) => {
+            ck.set(name, value, options);
+          });
+        },
       },
-      remove: (name, options) => {
-        try { cookieStore.set(name, "", { ...(options as any), maxAge: 0 }) } catch {}
-      },
-    },
-  })
+    }
+  );
+
+  return sb;
+}
+
+export async function getUserAndClient() {
+  const sb = await createClient();
+  const { data: { user } } = await sb.auth.getUser();
+  return { sb, user };
+}
+
+export async function getViewerRole(sb: any, userId?: string): Promise<ViewerRole> {
+  if (!userId) return null;
+  const { data } = await sb
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+  return (data?.role as ViewerRole) ?? null;
 }

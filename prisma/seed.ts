@@ -12,7 +12,7 @@ async function main() {
       userType: "STUDIO",
       studio: {
         create: {
-          name: "CoreLagree Studio",
+          name: "Corepilates Studio",
           size: "MEDIUM",
           address: "South Yarra, VIC",
           state: "VIC",
@@ -30,9 +30,9 @@ async function main() {
       userType: "INSTRUCTOR",
       instructor: {
         create: {
-          bio: "Lagree L1 coach",
+          bio: "pilates L1 coach",
           experienceYears: "3",
-          skills: ["Lagree", "Cueing", "M3K"], // Json[] under the hood
+          skills: ["pilates", "Cueing", "M3K"], // Json[] under the hood
           state: "VIC",
         },
       },

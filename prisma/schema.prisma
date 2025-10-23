@@ -53,7 +53,7 @@ model Instructor {
   bio             String?
   availability    String?
   experienceYears String?
-  skills          Json?    // use array of strings in JSON: ["Lagree","HIIT"]
+  skills          Json?    // use array of strings in JSON: ["pilates","HIIT"]
   state           String?
   isActive        Boolean  @default(true)
 

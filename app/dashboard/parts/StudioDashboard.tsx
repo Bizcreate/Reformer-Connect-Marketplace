@@ -12,8 +12,8 @@ export default function StudioDashboard() {
   // Studio-facing stats and data
   const studioStats = { jobsOpen: 4, applicants: 23, interviews: 5, hiresThisMonth: 2 }
   const studioJobs = [
-    { id: 101, title: "Lagree Instructor (L1) — AM Covers", location: "South Yarra, VIC", applicants: 7, status: "Open" },
-    { id: 102, title: "Senior Lagree Coach (L2)", location: "Bondi, NSW", applicants: 9, status: "Open" },
+    { id: 101, title: "pilates Instructor (L1) — AM Covers", location: "South Yarra, VIC", applicants: 7, status: "Open" },
+    { id: 102, title: "Senior pilates Coach (L2)", location: "Bondi, NSW", applicants: 9, status: "Open" },
   ]
 
   return (
@@ -50,7 +50,7 @@ export default function StudioDashboard() {
         {/* Welcome */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back, Studio!</h1>
-          <p className="text-gray-600">Post roles/covers, manage applicants, and hire certified Lagree coaches.</p>
+          <p className="text-gray-600">Post roles/covers, manage applicants, and hire certified pilates coaches.</p>
         </div>
 
         {/* Stats */}
@@ -95,7 +95,7 @@ export default function StudioDashboard() {
           {/* Jobs Posted */}
           <TabsContent value="jobs" className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Your Lagree Roles</h2>
+              <h2 className="text-2xl font-bold text-gray-900">Your pilates Roles</h2>
               <div className="flex gap-2">
                 <Button asChild className="bg-orange-500 hover:bg-orange-600">
                   <Link href="/post-job"><Plus className="h-4 w-4 mr-2" />Post Job</Link>

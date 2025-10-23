@@ -96,7 +96,7 @@ export default function PostAvailabilityPage() {
   useEffect(() => {
     (async () => {
       setLoadingProfile(true)
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (!user) {
         setUserId(null)
         setInstructorId(null)

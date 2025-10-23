@@ -37,12 +37,12 @@ export default function PricingPage() {
       name: "Professional",
       price: "$49",
       period: "per month",
-      description: "Most popular for growing Lagree/Pilates studios",
+      description: "Most popular for growing pilates/Pilates studios",
       icon: Star,
       features: [
         "Everything in Basic",
         "Unlimited job postings",
-        "Advanced search (Lagree machines, certs)",
+        "Advanced search (pilates machines, certs)",
         "Applicant tracking system",
         "Direct messaging with instructors",
         "Featured job listings (2/month)",
@@ -58,7 +58,7 @@ export default function PricingPage() {
       name: "Enterprise",
       price: "$149",
       period: "per month",
-      description: "For multi-location Lagree chains",
+      description: "For multi-location pilates chains",
       icon: Crown,
       features: [
         "Everything in Professional",
@@ -136,7 +136,7 @@ export default function PricingPage() {
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-5xl font-bold text-gray-900 mb-6">Simple, Transparent Pricing</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Choose the plan that fits your Lagree studio workflow. Paid plans include filters for machine type (Micro/Mega/EVO), class length, and certification requirements.
+            Choose the plan that fits your pilates studio workflow. Paid plans include filters for machine type (Micro/Mega/EVO), class length, and certification requirements.
           </p>
           <div className="flex justify-center">
             <Badge className="bg-green-500 text-white px-4 py-2 text-lg">✨ 14-day free trial on paid plans</Badge>
@@ -149,7 +149,7 @@ export default function PricingPage() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">For Fitness Studios</h2>
-            <p className="text-gray-600">Find and hire qualified Lagree instructors with ease</p>
+            <p className="text-gray-600">Find and hire qualified pilates instructors with ease</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -236,7 +236,7 @@ export default function PricingPage() {
                   <span className="text-4xl font-bold text-gray-900">$0</span>
                   <span className="text-gray-600 ml-2">/forever</span>
                 </div>
-                <p className="text-gray-600 mt-2">Everything you need to find your next Lagree or Pilates opportunity</p>
+                <p className="text-gray-600 mt-2">Everything you need to find your next pilates or Pilates opportunity</p>
               </CardHeader>
 
               <CardContent>

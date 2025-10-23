@@ -27,7 +27,7 @@ export default function ConversationPage() {
   useEffect(() => {
     let mounted = true
     ;(async () => {
-      const { data: { user } } = await sb.auth.getUser()
+      const { sb, user } = await getUserAndClient()
       if (mounted) setMe(user?.id ?? null)
     })()
     return () => { mounted = false }

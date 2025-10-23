@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 export async function PATCH(req: Request) {
   const sb = createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const { id, status } = await req.json() as { id: number; status: string }

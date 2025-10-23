@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 export async function POST(req: Request) {
   const sb = createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 })
 
   const { name, state } = await req.json()

@@ -1,148 +1,65 @@
 // app/login/page.tsx
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 
-type Role = "INSTRUCTOR" | "STUDIO"
-
 export default function LoginPage() {
-  const sb = useMemo(() => createClient(), [])
   const router = useRouter()
-  const q = useSearchParams()
-  const [mode, setMode] = useState<"login"|"signup">(q.get("mode")==="signup" ? "signup" : "login")
+  const sb = createClient()
+
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [role, setRole] = useState<Role>("INSTRUCTOR") // only shown on signup
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    setMode(q.get("mode")==="signup" ? "signup" : "login")
-  }, [q])
-
-  async function afterAuthRedirect() {
-    // fetch profile; if none, create it
-    const { data: { user } } = await sb.auth.getUser()
-    if (!user) return router.replace("/login")
-    const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle()
-    if (!prof) {
-      await sb.from("profiles").upsert({ id: user.id, role })
-    }
-    const finalRole = prof?.role ?? role
-    if (finalRole === "STUDIO") router.replace("/dashboard?type=studio")
-    else router.replace("/dashboard?type=instructor")
-  }
-
-  async function onLogin(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true); setError(null)
+    setErr(null)
+    setLoading(true)
     try {
       const { error } = await sb.auth.signInWithPassword({ email, password })
       if (error) throw error
-      await afterAuthRedirect()
-    } catch (err: any) {
-      setError(err?.message ?? "Login failed")
+      router.replace("/onboarding") // Navbar will redirect appropriately once user exists
+    } catch (e: any) {
+      setErr(e?.message ?? "Failed to sign in.")
     } finally {
-      setBusy(false)
-    }
-  }
-
-  async function onSignup(e: React.FormEvent) {
-    e.preventDefault()
-    setBusy(true); setError(null)
-    try {
-      const { data, error } = await sb.auth.signUp({ email, password })
-      if (error) throw error
-      if (!data.user) throw new Error("No user returned")
-      // ensure profiles row & role
-      await sb.from("profiles").upsert({ id: data.user.id, role })
-      await afterAuthRedirect()
-    } catch (err: any) {
-      setError(err?.message ?? "Signup failed")
-    } finally {
-      setBusy(false)
+      setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-2xl border bg-white p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold">{mode === "login" ? "Sign in" : "Create your account"}</h1>
-          <p className="text-gray-600">
-            {mode === "login" ? (
-              <>No account? <Link className="text-orange-600 underline" href="/login?mode=signup">Sign up</Link></>
-            ) : (
-              <>Already have an account? <Link className="text-orange-600 underline" href="/login">Sign in</Link></>
-            )}
-          </p>
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <form onSubmit={onSubmit} className="w-full max-w-lg bg-white border rounded-2xl p-6 space-y-5">
+        <h1 className="text-3xl font-bold">Sign in</h1>
+
+        <div>
+          <label className="block text-sm font-medium mb-1">Email</label>
+          <input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="w-full border rounded-md px-3 py-2" required />
         </div>
 
-        <form onSubmit={mode === "login" ? onLogin : onSignup} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input
-              className="w-full border rounded-md px-3 py-2"
-              type="email"
-              required
-              value={email}
-              onChange={(e)=>setEmail(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
-            <input
-              className="w-full border rounded-md px-3 py-2"
-              type="password"
-              required
-              value={password}
-              onChange={(e)=>setPassword(e.target.value)}
-            />
-            {mode==="signup" && (
-              <p className="text-xs text-gray-500 mt-1">8+ characters recommended.</p>
-            )}
-          </div>
-
-          {mode === "signup" && (
-            <div>
-              <label className="block text-sm font-medium mb-1">I am a…</label>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={()=>setRole("INSTRUCTOR")}
-                  className={`px-3 py-1.5 rounded-full border text-sm ${role==="INSTRUCTOR" ? "bg-orange-100 border-orange-300 text-orange-700" : ""}`}
-                >
-                  Instructor
-                </button>
-                <button
-                  type="button"
-                  onClick={()=>setRole("STUDIO")}
-                  className={`px-3 py-1.5 rounded-full border text-sm ${role==="STUDIO" ? "bg-orange-100 border-orange-300 text-orange-700" : ""}`}
-                >
-                  Studio
-                </button>
-              </div>
-            </div>
-          )}
-
-          {error && <div className="text-sm text-red-600">{error}</div>}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full h-11 rounded-md bg-orange-600 text-white font-medium disabled:opacity-50"
-          >
-            {busy ? "Please wait…" : (mode==="login" ? "Sign in" : "Create account")}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <Link href="/" className="text-gray-500 hover:underline text-sm">Back to Home</Link>
+        <div>
+          <label className="block text-sm font-medium mb-1">Password</label>
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full border rounded-md px-3 py-2" required />
         </div>
-      </div>
+
+        {err && <div className="text-red-600 text-sm">{err}</div>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-md px-4 py-2 font-medium text-white disabled:opacity-60"
+          style={{ backgroundColor: "#343a36" }}
+        >
+          {loading ? "Signing in…" : "Sign in"}
+        </button>
+
+        <div className="text-sm text-gray-600">
+          No account? <Link href="/register" className="underline">Create one</Link>
+        </div>
+      </form>
     </div>
   )
 }

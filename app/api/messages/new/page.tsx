@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { getUserAndClient } from "@/lib/supabase/server"
 
 export default async function NewMessagePage({ searchParams }: { searchParams: { to?: string, prefill?: string } }) {
   const sb = await createClient()
-  const { data: { user } } = await sb.auth.getUser()
+  const { sb, user } = await getUserAndClient()
   if (!user) redirect("/login")
 
   const otherUserId = searchParams.to
